@@ -40,7 +40,7 @@ Accuracy is modest, so this is for screening, not for replacing a test. Whole pa
 
 ## Deploy on Vercel
 
-Import the repository, set **Root Directory** to `web`, and add two secrets: `GEMINI_API_KEY` and `ACCESS_CODE`. Never put a key in a file. Without the secrets the site works and only the agent is off.
+Import the repository, set **Root Directory** to `web`, and add the secret `GEMINI_API_KEY`. Never put a key in a file. Without it the site works and only the agent is off.
 
 ## Data credit
 

@@ -1,7 +1,7 @@
-/* POST /api/agent {question, code}. A language model (Gemini) that answers by calling the prediction tool.
-   Secrets are read from the environment and never sent to the browser: GEMINI_API_KEY, ACCESS_CODE. Optional: GEMINI_MODEL. */
-const crypto = require("crypto"), tool = require("../tool.js"), R = require("../data/report.json");
-const URL_ = "https://generativelanguage.googleapis.com/v1beta/interactions", MAX_ROUNDS = 5, MAX_CALLS = 12, MAX_QUESTION = 500, PER_10_MIN = 30;
+/* POST /api/agent {question}. A language model (Gemini) that answers by calling the prediction tool.
+   The key is read from the environment and never sent to the browser: GEMINI_API_KEY. Optional: GEMINI_MODEL. */
+const tool = require("../tool.js"), R = require("../data/report.json");
+const URL_ = "https://generativelanguage.googleapis.com/v1beta/interactions", MAX_ROUNDS = 5, MAX_CALLS = 12, MAX_QUESTION = 500, PER_10_MIN = 40, PER_VISITOR = 8;
 
 const SYSTEM = `You help food scientists estimate the solubility (%) of plant proteins in water at a given test pH.
 Rules:
@@ -26,8 +26,7 @@ const TOOLS = [
 ];
 const run = { predict_solubility: a => tool.predict(a || {}, 3), model_report: () => ({ data: R.data, scores_on_unseen_papers: R.test, by_source: R.test_by_source, range: { target: R.range.target, held: R.range.test_coverage }, inputs: R.inputs }) };
 
-const digest = v => crypto.createHash("sha256").update(String(v)).digest();
-let recent = [];   // a light brake per running copy; the real limit on cost is the spend cap in Google AI Studio
+let recent = [];   // [time, visitor]: a light brake per running copy; the real limit on cost is the prepaid credit in Google AI Studio
 
 async function gemini(input, last) {
   const r = await fetch(URL_, { method: "POST", signal: AbortSignal.timeout(25000), headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
@@ -41,14 +40,13 @@ module.exports = async (req, res) => {
   const fail = (s, m) => res.status(s).json({ error: m });
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return fail(405, "Send a POST request.");
-  if (!process.env.GEMINI_API_KEY || !process.env.ACCESS_CODE) return fail(503, "The agent is not set up yet: its secrets are missing.");
+  if (!process.env.GEMINI_API_KEY) return fail(503, "The agent is not set up yet: its key is missing.");
   const b = req.body && typeof req.body === "object" ? req.body : {}, question = typeof b.question === "string" ? b.question.trim() : "";
-  const now = Date.now(); recent = recent.filter(t => now - t < 600000);
-  if (recent.length >= PER_10_MIN) return fail(429, "Too many requests right now. Try again in a few minutes.");
-  recent.push(now);   // wrong codes count too, which slows guessing
-  if (!crypto.timingSafeEqual(digest(b.code ?? ""), digest(process.env.ACCESS_CODE))) return fail(401, "That access code is not right.");
   if (!question) return fail(400, "Type a question.");
   if (question.length > MAX_QUESTION) return fail(400, `Keep the question under ${MAX_QUESTION} characters.`);
+  const now = Date.now(), who = String(req.headers?.["x-real-ip"] || ""); recent = recent.filter(r => now - r[0] < 600000);
+  if (recent.length >= PER_10_MIN || recent.filter(r => r[1] === who).length >= PER_VISITOR) return fail(429, "That is a lot of questions in a short time. Try again in a few minutes.");
+  recent.push([now, who]);
   const history = [{ type: "user_input", content: [{ type: "text", text: question }] }], calls = [];
   try {
     for (let i = 1; i <= MAX_ROUNDS; i++) {

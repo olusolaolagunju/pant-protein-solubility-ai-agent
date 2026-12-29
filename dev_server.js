@@ -1,5 +1,5 @@
 /* Runs the whole site on this computer, including /api:   node dev_server.js   then open http://127.0.0.1:8090
-   The agent needs GEMINI_API_KEY and ACCESS_CODE as environment variables; everything else works without them. */
+   The agent needs GEMINI_API_KEY as an environment variable; everything else works without it. */
 const http = require("http"), fs = require("fs"), path = require("path"), W = path.join(__dirname, "web");
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8" }, api = ["predict", "agent"];
 http.createServer(async (req, res) => {
