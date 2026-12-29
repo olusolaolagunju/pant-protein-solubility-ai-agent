@@ -1,4 +1,4 @@
-# How soluble is this plant protein?
+# Plant Protein Solubility AI Agent: Evidence-Grounded Prediction Demo
 
 Solubility decides whether a plant protein works in a drink, a sauce or a meat alternative, and it changes with the protein, the pH and the processing. The measurements exist, but they are scattered across thousands of papers.
 
