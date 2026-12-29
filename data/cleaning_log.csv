@@ -1,0 +1,9 @@
+rule,rows_left,samples_left,papers_left
+"Plant protein, any solubility value",114646,43318,6671
+"In %, between 0 and 105",83686,32271,5192
+"Protein solubility: named so, or measured with a protein test",47272,16210,2798
+"Not measured in protein-unfolding solvents, ethanol or digestion fluids",45762,16128,2785
+"Protein ingredients only (no films, gels, emulsions, foods)",40067,13462,2522
+"One stated test pH, about 2 to 12",29086,6704,1523
+Protein source known,27430,6456,1443
+One row per sample and pH (median of repeated readings),23778,6456,1443

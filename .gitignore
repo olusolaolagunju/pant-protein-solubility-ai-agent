@@ -1,0 +1,15 @@
+# secrets
+.env
+.env.*
+*.key
+*.pem
+
+# rebuilt by the scripts
+raw/
+data/*.csv
+!data/cleaning_log.csv
+!data/source_corrections.csv
+
+__pycache__/
+node_modules/
+.vercel/

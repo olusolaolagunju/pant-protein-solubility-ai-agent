@@ -1,0 +1,31 @@
+source_db,source_as_written,protein_source,rows,papers
+Bean (other),Bambara bean,Bambara groundnut,2,1
+Bean (other),bambara bean,Bambara groundnut,84,1
+Grape seed,grape seed,Fruit / vegetable (other),27,1
+Laboratory animal,rat-eyed bean (Rhynchosia volubilis Lour.),Bean (other),23,1
+Milk (bovine),milk thistle,Plant (other),10,1
+Milk (bovine),milk thistle (Silybum marianum),Plant (other),18,1
+Milk (bovine) | Soybean,soybean,Soybean,5,1
+Milk (camel),Camelina (Camelina sativa L.) oilseeds,Camelina,30,1
+Milk (camel),Camelina sativa,Camelina,7,2
+Milk (camel),Camelina sativa L. Crantz,Camelina,32,1
+Milk (camel),Camellia oleifera seed cake,Camellia / tea seed,22,1
+Milk (camel),Camellia seed cake,Camellia / tea seed,9,1
+Milk (camel),camelina,Camelina,2,1
+Peanut,Bambara groundnut,Bambara groundnut,30,4
+Peanut,Bambara groundnut (Vigna subterranean),Bambara groundnut,6,1
+Peanut,Inca peanut,Plant (other),14,1
+Peanut,Inca peanut (Plukenetia volubilis L.),Plant (other),8,1
+Peanut,bambara groundnut,Bambara groundnut,19,3
+Peanut,bambara groundnut (Vigna subterranea),Bambara groundnut,24,1
+Peanut,bambarra groundnut (Voandzeia subterranean),Bambara groundnut,42,2
+Rapeseed / canola,Arabidopsis thaliana,Plant (other),24,1
+Rapeseed / canola,grapeseed,Fruit / vegetable (other),33,1
+Rapeseed / canola | Insect (other),Brassica napus bee pollen,Plant (other),20,1
+Wheat,Tartary buckwheat,Buckwheat,1,1
+Wheat,buckwheat,Buckwheat,18,3
+Wheat,common buckwheat,Buckwheat,32,3
+Wheat,tartary buckwheat,Buckwheat,7,1
+Wheat | Buckwheat,common buckwheat (Fagopyrum esculentum Moench),Buckwheat,40,1
+Yam,African yam bean (Sphenostylis stenocarpa),Bean (other),16,1
+Yam,African yam bean seed,Bean (other),18,1

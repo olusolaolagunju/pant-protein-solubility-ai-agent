@@ -1,0 +1,270 @@
+{
+ "chosen": "XGBoost",
+ "settings": {
+  "Random Forest": {
+   "n_estimators": 150,
+   "min_samples_leaf": 8,
+   "max_features": 0.33
+  },
+  "XGBoost": {
+   "n_estimators": 300,
+   "learning_rate": 0.04,
+   "max_depth": 6,
+   "min_child_weight": 3,
+   "colsample_bytree": 0.5,
+   "reg_lambda": 5
+  }
+ },
+ "data": {
+  "rows": 23778,
+  "samples": 6456,
+  "papers": 1443,
+  "train_rows": 18882,
+  "train_papers": 1154,
+  "test_rows": 4896,
+  "test_papers": 289,
+  "author_reported_share": 0.172
+ },
+ "cv": {
+  "Average for that protein and pH": {
+   "r2": 0.243,
+   "mae": 22.4,
+   "rmse": 27.5
+  },
+  "Random Forest": {
+   "r2": 0.345,
+   "mae": 21.0,
+   "rmse": 25.6
+  },
+  "XGBoost": {
+   "r2": 0.347,
+   "mae": 21.0,
+   "rmse": 25.5
+  }
+ },
+ "test": {
+  "Average for that protein and pH": {
+   "r2": 0.229,
+   "mae": 22.0,
+   "rmse": 26.8
+  },
+  "Random Forest": {
+   "r2": 0.349,
+   "mae": 20.0,
+   "rmse": 24.6
+  },
+  "XGBoost": {
+   "r2": 0.351,
+   "mae": 20.1,
+   "rmse": 24.6
+  }
+ },
+ "test_author_reported": {
+  "rows": 661,
+  "Average for that protein and pH": {
+   "r2": 0.21,
+   "mae": 21.7,
+   "rmse": 26.3
+  },
+  "Random Forest": {
+   "r2": 0.357,
+   "mae": 19.0,
+   "rmse": 23.8
+  },
+  "XGBoost": {
+   "r2": 0.363,
+   "mae": 19.6,
+   "rmse": 23.6
+  }
+ },
+ "test_by_source": {
+  "Soybean": {
+   "rows": 796,
+   "papers": 59,
+   "r2": 0.152,
+   "mae": 23.7,
+   "rmse": 28.1
+  },
+  "Pea": {
+   "rows": 468,
+   "papers": 38,
+   "r2": 0.333,
+   "mae": 19.0,
+   "rmse": 23.3
+  },
+  "Common bean": {
+   "rows": 337,
+   "papers": 14,
+   "r2": 0.612,
+   "mae": 15.7,
+   "rmse": 19.6
+  },
+  "Plant (other)": {
+   "rows": 296,
+   "papers": 20,
+   "r2": 0.37,
+   "mae": 18.1,
+   "rmse": 22.6
+  },
+  "Rice": {
+   "rows": 249,
+   "papers": 16,
+   "r2": 0.505,
+   "mae": 20.3,
+   "rmse": 24.8
+  },
+  "Hemp": {
+   "rows": 186,
+   "papers": 9,
+   "r2": 0.268,
+   "mae": 21.8,
+   "rmse": 25.4
+  },
+  "Wheat": {
+   "rows": 180,
+   "papers": 11,
+   "r2": 0.115,
+   "mae": 19.3,
+   "rmse": 23.7
+  },
+  "Chickpea": {
+   "rows": 175,
+   "papers": 10,
+   "r2": 0.527,
+   "mae": 20.1,
+   "rmse": 22.9
+  },
+  "Millet": {
+   "rows": 174,
+   "papers": 7,
+   "r2": 0.293,
+   "mae": 17.2,
+   "rmse": 20.7
+  },
+  "Lupin": {
+   "rows": 150,
+   "papers": 8,
+   "r2": 0.421,
+   "mae": 17.6,
+   "rmse": 21.3
+  }
+ },
+ "range": {
+  "target": 0.8,
+  "test_coverage": 0.816,
+  "mean_width": 66.4,
+  "edges": [
+   40.489,
+   58.431
+  ],
+  "bands": [
+   [
+    -24.59,
+    37.88
+   ],
+   [
+    -37.39,
+    37.31
+   ],
+   [
+    -38.71,
+    28.5
+   ]
+  ]
+ },
+ "inputs": [
+  "pH",
+  "Protein form",
+  "Protein source",
+  "Treatment group",
+  "Heating temperature"
+ ],
+ "steps": [
+  {
+   "input": "pH",
+   "r2": 0.243,
+   "mae": 23.1,
+   "rmse": 27.5
+  },
+  {
+   "input": "Protein form",
+   "r2": 0.305,
+   "mae": 21.8,
+   "rmse": 26.4
+  },
+  {
+   "input": "Protein source",
+   "r2": 0.34,
+   "mae": 21.1,
+   "rmse": 25.7
+  },
+  {
+   "input": "Treatment group",
+   "r2": 0.347,
+   "mae": 20.9,
+   "rmse": 25.5
+  },
+  {
+   "input": "Heating temperature",
+   "r2": 0.347,
+   "mae": 21.0,
+   "rmse": 25.5
+  }
+ ],
+ "columns": [
+  "ph",
+  "heat_temp",
+  "source=Adzuki bean",
+  "source=Almond",
+  "source=Amaranth",
+  "source=Bambara groundnut",
+  "source=Barley",
+  "source=Bean (other)",
+  "source=Buckwheat",
+  "source=Chia",
+  "source=Chickpea",
+  "source=Coconut",
+  "source=Common bean",
+  "source=Corn",
+  "source=Cottonseed",
+  "source=Cowpea",
+  "source=Faba bean",
+  "source=Flaxseed",
+  "source=Fruit / vegetable (other)",
+  "source=Grass pea",
+  "source=Hemp",
+  "source=Leaf protein (RuBisCO)",
+  "source=Lentil",
+  "source=Lupin",
+  "source=Millet",
+  "source=Moringa",
+  "source=Mung bean",
+  "source=Oat",
+  "source=Pea",
+  "source=Peanut",
+  "source=Perilla",
+  "source=Plant (other)",
+  "source=Potato",
+  "source=Pumpkin seed",
+  "source=Quinoa",
+  "source=Rapeseed / canola",
+  "source=Rice",
+  "source=Sesame",
+  "source=Sorghum",
+  "source=Soybean",
+  "source=Sunflower",
+  "source=Walnut",
+  "source=Wheat",
+  "form=Concentrate",
+  "form=Extract (crude)",
+  "form=Flour / meal / whole seed",
+  "form=Hydrolysate",
+  "form=Isolate",
+  "form=Protein fraction",
+  "form=Single purified protein",
+  "treat=Heat",
+  "treat=Enzyme / fermentation",
+  "treat=High-energy physical",
+  "treat=Chemical"
+ ]
+}

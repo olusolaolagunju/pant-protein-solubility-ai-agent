@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant protein solubility</title>
+<meta name="description" content="Predict plant protein solubility from published data, and check the model on papers it never saw.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%237a9a1f'/%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#dcdcdc,#3a3a3a);
+--pod:light-dark(#1d4a26,#12301a);--podink:#f3f8e8;--podsoft:#c9dcb8;--pea:#c5dc4c;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--warn:light-dark(#fff3d1,#3a2f10)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0;text-wrap:pretty}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:700;letter-spacing:-.02em}h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:700;letter-spacing:-.01em}h3{font-size:17px;font-weight:600}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1180px;margin:auto;display:grid;gap:26px}
+.pod{background:var(--pod);color:var(--podink)}.pod p{color:var(--podsoft)}p{max-width:70ch}.soft{color:var(--soft)}.small{font-size:14px}
+.tool{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+form{display:grid;gap:14px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}label,legend{font-size:14px;font-weight:500;display:grid;gap:5px}
+select,input[type=number],input[type=password],textarea,button{font:inherit;font-size:16px;min-height:44px;color:var(--ink);background:var(--bg);border:1px solid light-dark(#8a8a8a,#707070);border-radius:6px;padding:8px 10px;width:100%}
+input[type=range]{width:100%;height:32px;accent-color:var(--s1);margin:0}fieldset{border:0;padding:0;margin:0}.checks{display:grid;gap:2px;max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.checks label{display:flex;gap:9px;align-items:center;font-weight:400;min-height:30px}.checks input{width:18px;height:18px;accent-color:var(--s1);flex:none}
+textarea{resize:vertical;line-height:1.45}button:disabled{opacity:.6;cursor:wait}input:disabled{opacity:.5;cursor:not-allowed}
+button{width:auto;cursor:pointer;font-weight:600;padding-inline:18px}button.go{background:var(--pea);color:#17250b;border-color:var(--pea)}:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.big{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}.big b{font-size:clamp(52px,8vw,84px);line-height:1;font-weight:700;letter-spacing:-.03em}.note{background:var(--warn);border-radius:6px;padding:10px 14px;font-size:15px}.note:empty{display:none}
+svg,canvas{display:block;width:100%}svg text{fill:var(--soft);font-size:13px}.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft)}.key span{display:flex;align-items:center;gap:7px}.key i{width:18px;height:3px;border-radius:2px;background:var(--s1)}.key i.d{width:10px;height:10px;border-radius:50%;background:var(--s2)}.key i.a{height:12px;opacity:.2}.key i.p{width:10px;height:10px;border-radius:50%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-weight:600;color:var(--soft);font-size:14px}th,td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}a{color:inherit;text-underline-offset:3px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}.stack{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.row label{flex:1 1 200px}
+.plot{position:relative}.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:7px 10px;border-radius:5px;max-width:250px;opacity:0;z-index:2}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 52px;gap:12px;align-items:center;font-size:15px}.bar div{height:16px;border-radius:0 4px 4px 0;background:var(--s1)}.bar.base div{background:light-dark(#a9a9a9,#6d6d6d)}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+code{font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}li{margin-bottom:7px;max-width:70ch}ul,ol{margin:0;padding-left:20px}
+@media(max-width:820px){.tool,.cols{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 44px}th,td{padding-right:9px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="band pod"><div class="in"><div class="stack">
+  <h1>How soluble is this plant protein?</h1>
+  <p id="lead">Predictions from published measurements, with the evidence beside them.</p>
+</div></div></header>
+
+<main>
+<section class="band"><div class="in tool">
+  <form id="f" autocomplete="off">
+    <label for="source">Protein<select id="source"></select></label>
+    <label for="form">Form<select id="form"></select></label>
+    <label for="ph"><span>Test pH: <b id="phv">7</b></span><input id="ph" type="range" min="2" max="12" step="0.1" value="7"></label>
+    <fieldset><legend>Treatment (leave empty if only extracted, dried or milled)</legend><div class="checks" id="treat"></div></fieldset>
+    <label for="heat">Heating temperature, °C (if heated)<input id="heat" type="number" min="30" max="250" placeholder="for example 90" disabled></label>
+  </form>
+  <div class="stack" aria-live="polite">
+    <div><p class="soft">Predicted protein solubility</p><div class="big"><b id="val">…</b><span id="rng">Loading the model</span></div></div>
+    <div class="note" id="warn"></div>
+    <h3 id="ct">Predicted solubility across pH</h3>
+    <div class="key"><span><i></i>Prediction</span><span><i class="a"></i>80% range</span><span><i class="d"></i>Published measurements used in training</span></div>
+    <div class="plot"><svg id="curve" height="320" role="img" aria-label="Predicted solubility against pH with published measurements"></svg><div class="tip"></div></div>
+    <h3>Closest published samples</h3>
+    <div class="scroll"><table><thead><tr><th>Sample and paper</th><th class="n">pH</th><th class="n">Measured</th></tr></thead><tbody id="sim"></tbody></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)" id="ask"><div class="in tool">
+  <form id="af" class="stack" autocomplete="off"><h2>Ask the agent</h2>
+    <p class="small soft">A language model (Google Gemini) reads your question, calls the prediction tool and explains the result. Your question is sent to Google, so leave out anything confidential.</p>
+    <label for="aq">Question<textarea id="aq" rows="4" maxlength="500" required>Which is more soluble at pH 7, pea isolate or soybean isolate?</textarea></label>
+    <label for="ac">Access code<input id="ac" type="password" required autocomplete="off"></label>
+    <button class="go" id="ab" type="submit">Ask</button></form>
+  <div class="stack" aria-live="polite"><h3>Answer</h3><p id="aa" style="white-space:pre-line" class="soft">The answer appears here, followed by every tool call the agent made, so you can check its numbers.</p>
+    <div class="scroll"><table id="at" hidden><thead><tr><th>Tool call</th><th>Inputs the agent chose</th><th class="n">Result</th></tr></thead><tbody id="atb"></tbody></table></div></div>
+</div></section>
+
+<section class="band pod" id="check"><div class="in">
+  <div class="stack"><h2>Check it on papers the model never saw</h2>
+  <p id="chk"></p></div>
+  <div class="row"><label for="tsrc">Protein<select id="tsrc"></select></label><button class="go" id="rand" type="button">Show a random unseen sample</button></div>
+</div></section>
+<section class="band"><div class="in cols">
+  <div class="stack"><h3 id="st">Predicted against measured</h3><div class="key"><span><i class="p"></i>One held-out measurement</span><span><i class="d"></i>Selected sample</span></div>
+    <div class="plot"><canvas id="scat" height="420" role="img" aria-label="Predicted against measured solubility for held-out samples"></canvas><div class="tip"></div></div>
+    <p class="soft small">Points on the diagonal are exact. Click a point to see its sample.</p></div>
+  <div class="stack"><h3 id="sn"></h3><p class="small" id="sp"></p>
+    <div class="scroll"><table><thead><tr><th class="n">pH</th><th class="n">Measured</th><th class="n">XGBoost</th><th class="n">Random Forest</th><th>In range?</th></tr></thead><tbody id="st2"></tbody></table></div>
+    <p class="soft small">XGBoost is calculated in your browser now. Random Forest values were saved when the models were tested. Open the paper to confirm the measured values.</p></div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="in">
+  <div class="stack"><h2 id="ah"></h2><p id="ap"></p></div>
+  <div class="cols">
+    <div class="stack"><h3>Average error on unseen papers (percentage points, lower is better)</h3><div class="stack" id="bars"></div>
+      <div class="scroll"><table><thead><tr><th>Model</th><th class="n">R²</th><th class="n">MAE</th><th class="n">RMSE</th></tr></thead><tbody id="scores"></tbody></table></div></div>
+    <div class="stack"><h3>What each input adds</h3><p id="ip"></p>
+      <div class="scroll"><table><thead><tr><th>Inputs used</th><th class="n">R²</th><th class="n">MAE</th></tr></thead><tbody id="inst"></tbody></table></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="in cols">
+  <div class="stack"><h2>How it was made</h2>
+    <ol id="how"></ol>
+    <div class="scroll"><table><thead><tr><th>Cleaning rule</th><th class="n">Rows left</th><th class="n">Papers left</th></tr></thead><tbody id="log"></tbody></table></div></div>
+  <div class="stack"><h2>Limits</h2>
+    <ul id="lim"></ul>
+    <h3>Use it as a tool</h3><p>An AI agent can call the same model and gets the prediction, range, warnings and similar papers as JSON:</p>
+    <p><a id="api" href="api/predict?source=Pea&form=Isolate&ph=7"><code>/api/predict?source=Pea&amp;form=Isolate&amp;ph=7</code></a></p>
+    <h3>Data credit</h3><p>Xu, D.-Y., Xue, Q.-D., &amp; Du, Z. (2026). Protein Database of Functionality. ChemRxiv, preprint. <a href="https://doi.org/10.26434/chemrxiv.15014197/v2">doi:10.26434/chemrxiv.15014197/v2</a>. Data licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, non-commercial use only. It was filtered and summarised for this page.</p></div>
+</div></section>
+</main>
+
+<script src="predictor.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), n0 = v => Math.round(v), n1 = v => (Math.round(v * 10) / 10).toFixed(1), th = v => Number(v).toLocaleString("en-US");
+const css = v => { const e = document.createElement("i"); e.style.color = `var(${v})`; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
+const link = (d, t) => `<a href="https://doi.org/${esc(encodeURI(d))}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const load = f => fetch("data/" + f).then(r => { if (!r.ok) throw Error(f + " did not load"); return r.json(); });
+/* ── agent ── */
+$("#af").addEventListener("submit", async e => {
+  e.preventDefault(); const say = (t, soft) => { $("#aa").textContent = t; $("#aa").className = soft ? "soft" : ""; };
+  $("#ab").disabled = true; $("#at").hidden = true; say("Thinking…", true);
+  try {
+    const r = await fetch("api/agent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: $("#aq").value, code: $("#ac").value }) });
+    const o = await r.json().catch(() => ({ error: "The agent is not running here. It works on the published site, or with dev_server.js." }));
+    if (!r.ok || o.error) return say(o.error || "Something went wrong. Try again.");
+    say(o.answer); $("#at").hidden = !o.calls.length;
+    $("#atb").innerHTML = o.calls.map(c => { const i = c.input, x = c.result; return `<tr><td><code>${esc(c.tool)}</code></td><td>${c.tool === "predict_solubility" ? esc([i.source, i.form, "pH " + i.ph, ...(i.treatments || []), i.heat_temp ? i.heat_temp + " °C" : ""].filter(Boolean).join(", ")) : "none"}</td><td class="n">${x.error ? "rejected" : x.likely_range_percent ? `${n1(x.predicted_solubility_percent)}% (${n0(x.likely_range_percent[0])} to ${n0(x.likely_range_percent[1])})` : "report"}</td></tr>`; }).join("");
+  } catch { say("The agent could not be reached. Check your connection and try again."); } finally { $("#ab").disabled = false; }
+});
+Promise.all(["model.json", "samples.json", "test.json", "report.json"].map(load)).then(start).catch(e => { $("#rng").textContent = "The model did not load (" + e.message + "). Reload the page."; });
+
+function start([M, S, T, R]) {
+  const P = Predictor.create(M), opt = (l, all) => (all ? `<option value="">${all}</option>` : "") + l.map(x => `<option>${esc(x)}</option>`).join("");
+  $("#source").innerHTML = opt(M.offered); $("#form").innerHTML = opt(M.forms); $("#source").value = "Pea"; $("#form").value = "Isolate";
+  const about = { "Heat": "heating, microwave, extrusion", "Enzyme / fermentation": "hydrolysis, fermentation, germination", "High-energy physical": "ultrasound, high pressure, high shear", "Chemical": "glycation, acylation, pH shifting" };
+  $("#treat").innerHTML = M.treatments.map((t, i) => `<label for="t${i}"><input type="checkbox" id="t${i}" value="${esc(t)}"><span>${esc(t)}<br><span class="soft small">${esc(about[t])}</span></span></label>`).join("");
+  const input = () => { const treatments = [...document.querySelectorAll("#treat input:checked")].map(x => x.value), h = $("#heat"); h.disabled = !treatments.includes("Heat");
+    return { source: $("#source").value, form: $("#form").value, ph: +$("#ph").value, treatments, heat_temp: h.disabled || h.value === "" || !h.checkValidity() ? null : +h.value }; };
+  const D = R.data, XG = R.test.XGBoost, RF = R.test["Random Forest"], B = R.test["Average for that protein and pH"];
+  $("#lead").textContent = `XGBoost and Random Forest models trained on ${th(D.train_rows)} measurements from ${th(D.train_papers)} papers and tested on ${D.test_papers} other papers. Expect a prediction to be about ${n0(XG.mae)} percentage points off, so use it to screen, not to replace a test.`;
+
+  /* ── predict ── */
+  let dots = [];
+  function draw() {
+    const q = input(), p = P.predict(q), svg = $("#curve"), W = svg.clientWidth, H = 320, L = 40, B = 40, X = v => L + (v - 2) / 10 * (W - L - 12), Y = v => 10 + (100 - v) / 100 * (H - B - 10);
+    $("#phv").textContent = q.ph; $("#val").textContent = n0(p.solubility) + "%"; $("#rng").textContent = `likely between ${n0(p.low)}% and ${n0(p.high)}%`;
+    const w = P.warnings(S, q); $("#warn").innerHTML = w.warnings.length ? "<b>Trust this one less.</b> " + w.warnings.map(esc).join(" ") : "";
+    $("#ct").textContent = `${q.source}, ${q.form.toLowerCase()}: predicted solubility across pH`;
+    const c = []; for (let v = 2; v <= 12.001; v += .2) c.push([v, P.predict({ ...q, ph: v })]);
+    const s = M.sources.indexOf(q.source), f = M.forms.indexOf(q.form); dots = S.rows.filter(r => r[2] === s && r[3] === f && r[4] >= 2 && r[4] <= 12).map(r => [X(r[4]), Y(Math.min(r[5], 100)), r]);
+    const path = k => c.map(([v, o]) => `${X(v).toFixed(1)},${Y(o[k]).toFixed(1)}`);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.innerHTML = [0, 25, 50, 75, 100].map(v => `<path d="M${L} ${Y(v)}H${W - 12}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join("") +
+      [2, 4, 6, 8, 10, 12].map(v => `<text x="${X(v)}" y="${H - 22}" text-anchor="middle">${v}</text>`).join("") + `<text x="${(L + W) / 2}" y="${H - 4}" text-anchor="middle">Test pH (vertical axis: solubility, %)</text>` +
+      dots.map(d => `<circle cx="${d[0].toFixed(1)}" cy="${d[1].toFixed(1)}" r="3" fill="var(--s2)" opacity=".28"/>`).join("") +
+      `<path d="M${path("high").join("L")}L${path("low").reverse().join("L")}Z" fill="var(--s1)" opacity=".13"/><path d="M${path("solubility").join("L")}" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round"/>` +
+      `<circle cx="${X(q.ph)}" cy="${Y(p.solubility)}" r="7" fill="var(--s1)" stroke="var(--bg)" stroke-width="2"/>`;
+    $("#sim").innerHTML = P.similar(S, q).map(r => `<tr><td>${esc(r.sample)} (${esc(r.form.toLowerCase())})<br><span class="small">${link(r.doi, r.title || r.doi)}</span></td><td class="n">${r.ph}</td><td class="n">${n1(r.solubility)}%</td></tr>`).join("") || `<tr><td colspan="3">No published sample of this protein in the training data.</td></tr>`;
+  }
+  $("#f").addEventListener("input", draw); $("#f").addEventListener("change", draw); $("#f").addEventListener("submit", e => e.preventDefault());
+  const tip = (el, x, y, h) => { const t = el.parentNode.querySelector(".tip"); if (!h) { t.style.opacity = 0; return; } t.innerHTML = h; t.style.opacity = 1; t.style.left = Math.max(0, Math.min(x + 12, el.clientWidth - t.offsetWidth)) + "px"; t.style.top = Math.max(0, y - t.offsetHeight - 10) + "px"; };
+  const nearest = (list, e, el) => { const b = el.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let m = 144, h = null; for (const d of list) { const k = (d[0] - x) ** 2 + (d[1] - y) ** 2; if (k < m) { m = k; h = d; } } return h; };
+  $("#curve").addEventListener("pointermove", e => { const d = nearest(dots, e, $("#curve")); tip($("#curve"), d?.[0], d?.[1], d && `${esc(d[2][1])}<br>pH ${d[2][4]}, measured ${n1(d[2][5])}%`); });
+  $("#curve").addEventListener("pointerleave", () => tip($("#curve")));
+
+  /* ── check on unseen papers ── */
+  $("#chk").textContent = `${th(D.test_rows)} measurements from ${D.test_papers} papers were kept out of training, whole papers at a time. Pick one, compare the numbers, then open the paper.`;
+  const seen = new Set(S.papers.map(p => p[0])); console.assert(!T.papers.some(p => seen.has(p[0])), "a test paper was used in training");
+  const inp = r => ({ source: M.sources[r[2]], form: M.forms[r[3]], ph: r[4], treatments: r[6].map(t => M.treatments[t]), heat_temp: r[7] });
+  T.rows.forEach(r => { r.p = P.predict(inp(r)); });
+  $("#tsrc").innerHTML = opt([...new Set(T.rows.map(r => M.sources[r[2]]))].sort(), "All proteins");
+  let pts = [], picked = null;
+  const shown = () => T.rows.filter(r => !$("#tsrc").value || M.sources[r[2]] === $("#tsrc").value);
+  function scatter() {
+    const c = $("#scat"), k = devicePixelRatio || 1, W = c.clientWidth, H = 420, L = 40, X = v => L + v / 100 * (W - L - 12), Y = v => 10 + (100 - v) / 100 * (H - 52), g = c.getContext("2d");
+    c.width = W * k; c.height = H * k; c.style.height = H + "px"; g.scale(k, k); g.font = "13px Archivo, sans-serif"; g.strokeStyle = css("--line"); g.fillStyle = css("--soft");
+    for (const v of [0, 25, 50, 75, 100]) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - 12, Y(v)); g.stroke(); g.textAlign = "right"; g.fillText(v, L - 8, Y(v) + 4); g.textAlign = v === 100 ? "right" : "center"; g.fillText(v, X(v), H - 24); }
+    g.textAlign = "center"; g.fillText("Measured, % (vertical axis: XGBoost prediction, %)", (L + W) / 2, H - 5);
+    g.setLineDash([6, 4]); g.lineWidth = 1.5; g.strokeStyle = css("--soft"); g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(100), Y(100)); g.stroke(); g.setLineDash([]);
+    const rows = shown(); pts = rows.map(r => [X(Math.min(r[5], 100)), Y(r.p.solubility), r]);
+    g.fillStyle = css("--s1"); g.globalAlpha = rows.length > 1000 ? .2 : .45; for (const p of pts) { g.beginPath(); g.arc(p[0], p[1], 3, 0, 7); g.fill(); }
+    g.globalAlpha = 1; g.fillStyle = css("--s2"); g.strokeStyle = css("--bg"); g.lineWidth = 2; for (const p of pts) if (p[2][9] === picked) { g.beginPath(); g.arc(p[0], p[1], 6, 0, 7); g.fill(); g.stroke(); }
+    const err = rows.reduce((a, r) => a + Math.abs(r.p.solubility - r[5]), 0) / rows.length; $("#st").textContent = `${$("#tsrc").value || "All proteins"}: ${th(rows.length)} unseen measurements, average error ${n1(err)} points`;
+  }
+  function pick(id) {
+    picked = id; const rows = T.rows.filter(r => r[9] === id).sort((a, b) => a[4] - b[4]), a = rows[0], [doi, title] = T.papers[a[0]];
+    $("#sn").textContent = `${a[1]}: ${M.sources[a[2]]}, ${M.forms[a[3]].toLowerCase()}`;
+    $("#sp").innerHTML = link(doi, title || doi) + (rows.some(r => r[8]) ? " (values reported by the authors)" : " (measured values were read from a figure by the database, so they are estimates)");
+    $("#st2").innerHTML = rows.map(r => { const p = r.p, ok = r[5] >= p.low && (r[5] <= p.high || p.high >= 100); return `<tr><td class="n">${r[4]}</td><td class="n">${n1(r[5])}</td><td class="n">${n1(p.solubility)}</td><td class="n">${n1(r[10])}</td><td>${ok ? "Yes" : "No"} (${n0(p.low)} to ${n0(p.high)})</td></tr>`; }).join("");
+    scatter();
+  }
+  const count = {}; T.rows.forEach(r => { count[r[9]] = (count[r[9]] || 0) + 1; });
+  const random = () => { const all = [...new Set(shown().map(r => r[9]))], rich = all.filter(i => count[i] >= 4), l = rich.length ? rich : all; pick(l[Math.floor(Math.random() * l.length)]); };
+  $("#rand").addEventListener("click", random); $("#tsrc").addEventListener("change", random);
+  $("#scat").addEventListener("pointermove", e => { const d = nearest(pts, e, $("#scat")); $("#scat").style.cursor = d ? "pointer" : ""; tip($("#scat"), d?.[0], d?.[1], d && `${esc(d[2][1])}, pH ${d[2][4]}<br>measured ${n1(d[2][5])}%, predicted ${n1(d[2].p.solubility)}%`); });
+  $("#scat").addEventListener("pointerleave", () => tip($("#scat"))); $("#scat").addEventListener("click", e => { const d = nearest(pts, e, $("#scat")); if (d) pick(d[2][9]); });
+
+  /* ── accuracy ── */
+  $("#ah").textContent = "Better than an average, not a replacement for the lab";
+  $("#ap").textContent = `On unseen papers the models explain about ${n0(100 * XG.r2)}% of the variation in solubility (R² ${XG.r2.toFixed(2)}), against ${n0(100 * B.r2)}% for simply using the average for that protein and pH. The two models perform about equally; XGBoost was chosen on the training papers. The 80% range held the measured value ${n0(100 * R.range.test_coverage)}% of the time.`;
+  const top = Math.max(...Object.values(R.test).map(x => x.mae));
+  $("#bars").innerHTML = Object.entries(R.test).map(([k, v]) => `<div class="bar${k.startsWith("Av") ? " base" : ""}"><span>${k}</span><span><div style="width:${100 * v.mae / top}%"></div></span><b>${n1(v.mae)}</b></div>`).join("");
+  $("#scores").innerHTML = Object.entries(R.test).map(([k, v]) => `<tr><td>${k}</td><td class="n">${v.r2.toFixed(2)}</td><td class="n">${n1(v.mae)}</td><td class="n">${n1(v.rmse)}</td></tr>`).join("");
+  $("#ip").textContent = `The model uses five inputs. Here they are added one at a time, scored by cross-validation on the training papers. pH, form and source do most of the work; the treatment inputs add little.`;
+  $("#inst").innerHTML = R.steps.map((v, i) => `<tr><td>${i ? "+ " : ""}${esc(v.input)}</td><td class="n">${v.r2.toFixed(2)}</td><td class="n">${n1(v.mae)}</td></tr>`).join("");
+  $("#how").innerHTML = [`Published solubility values were filtered to plant protein ingredients, a protein-specific test and one stated pH. Mislabelled protein sources were corrected from the original names.`, `Treatments were gathered into four groups, and the temperature was taken only from heating steps.`, `About 20% of the papers were set aside for testing. No paper is on both sides.`, `Both models were tuned by five-fold cross-validation on the other ${th(D.train_papers)} papers, again split by paper.`, `The range comes from the errors made on papers left out during cross-validation.`].map(x => `<li>${x}</li>`).join("");
+  $("#log").innerHTML = R.cleaning.map(r => `<tr><td>${esc(r.rule)}</td><td class="n">${th(r.rows_left)}</td><td class="n">${th(r.papers_left)}</td></tr>`).join("");
+  $("#lim").innerHTML = [`Labs measure solubility differently (spin speed, buffer, concentration), and much of that is not recorded in the data. This probably limits the accuracy.`, `About ${n0(100 * (1 - D.author_reported_share))}% of the measurements were read from figures by the database's own model, so they are estimates.`, `Protein content is a likely predictor, but only about 1% of the records state it, so it could not be used.`, `The model shows what is typical. It does not prove that a treatment causes a change.`].map(x => `<li>${x}</li>`).join("");
+  draw(); random();
+  let w = innerWidth; addEventListener("resize", () => { if (innerWidth !== w) { w = innerWidth; draw(); scatter(); } }); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", scatter); document.fonts?.ready.then(scatter);
+}
+}
+</script>
+</body>
+</html>
