@@ -43,7 +43,7 @@ The model beats a simple average, but its accuracy is modest. It is useful for s
 
 The measurements come from the [Protein Database of Functionality](https://dzjxzyd.github.io/Protein-Database_Functionality/) by Xu, Xue and Du (2026), [doi:10.26434/chemrxiv.15014197/v2](https://chemrxiv.org/doi/full/10.26434/chemrxiv.15014197/v2). They are licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) for non-commercial use with credit, and were filtered, corrected and summarised here.
 
-Created by [Olusola Olagunju](https://github.com/olusolaolagunju), Ph.D. candidate, Kansas State University, with the help of an AI coding assistant.
+Created by [Olusola Olagunju](https://github.com/olusolaolagunju), Ph.D. candidate, Kansas State University.
 
 <details>
 <summary><b>For developers: files and how to run it</b></summary>
