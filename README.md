@@ -2,7 +2,7 @@
 
 Solubility decides whether a plant protein works in a drink, a sauce or a meat alternative, and it changes with the protein, the pH and the processing. The measurements exist, but they are scattered across thousands of papers.
 
-This project uses 1,443 of those papers to build and test a model that predicts solubility, and lets an AI agent explain each prediction with its evidence.
+This project uses 1,443 of those papers to build and test a model that predicts solubility, and lets an **AI Agent** explain each prediction with its evidence.
 
 ### [Try the live demo](https://plantprotein-solubility-ai-agent-web.vercel.app/)
 
